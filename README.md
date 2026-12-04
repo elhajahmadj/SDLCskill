@@ -129,7 +129,30 @@ to plain search only if it can't install.
 
 ## Install
 
-Copy the `skills/` subfolders into a Claude Code skills location so they load as skills:
+### PowerShell (recommended, Windows)
+
+Install for **all projects** (into `~/.claude/skills/`) without cloning — one line:
+
+```powershell
+irm https://raw.githubusercontent.com/elhajahmadj/SDLCskill/main/install.ps1 | iex
+```
+
+Or clone and run [`install.ps1`](install.ps1) with options:
+
+```powershell
+git clone https://github.com/elhajahmadj/SDLCskill.git; cd SDLCskill
+
+./install.ps1                                      # all skills -> ~/.claude/skills (user scope)
+./install.ps1 -Scope project -ProjectPath C:\src\my-app   # into one project's .claude/skills
+./install.ps1 -Skills sdlc-skill,project-scaffold  # install a subset only
+```
+
+The installer is **idempotent** — re-run it any time to update. It copies from the local `skills/`
+folder when run from a clone, or downloads the bundle from GitHub when run standalone (the one-liner).
+
+### Manual (any OS)
+
+Copy the `skills/` subfolders into a Claude Code skills location:
 
 - **User scope (all projects):** copy each folder into `~/.claude/skills/`.
 - **Project scope (one repo):** copy each folder into `<repo>/.claude/skills/`.
