@@ -97,6 +97,7 @@ surfaces becomes a new `AS-###`, not scope creep into the current item.
 |------------|-----------------|
 | New-project scaffolding | `project-scaffold` (greenfield only) |
 | Requirements registry | `requirements` |
+| Implementation planning (FIRST) | `planning-skill` |
 | Backend | `backend-dotnet-development` |
 | Frontend | `frontend-development` |
 | Mobile | `mobile-dev` |
@@ -177,6 +178,15 @@ from the feature's entry. Never silently ship an unrecorded placeholder.
 **Verify assumptions in the real code.** If a frontend's `node_modules` is missing, `npm ci` first
 (setup, not a code change). Before building on an API/flag/default/env var, confirm it in the installed
 package or source, and say what you checked.
+
+**Then invoke `planning-skill` — the detailed implementation plan (do this before any code).** Once the
+requirement is understood and recorded, run **planning-skill** to produce a concrete, codebase-grounded
+plan for **how** to build the feature or fix the bug: the approach, the files to look at and to touch per
+layer (backend/web/mobile/API/DB/tests), data/contract/event changes, the step-by-step build order, edge
+cases, security target classes, the cross-layer test plan (including the failing-first/red-guard test),
+acceptance criteria, dependencies, and open decisions. The rest of this workflow (Phases 2→14) executes
+**against that plan**; if implementation reveals the plan was wrong, stop and revise the plan rather than
+improvising. For a backlog item the plan lands in `docs/featurePlans.md` paired with a `PF-###` prompt.
 
 ### Phase 2 — Backend development
 Invoke **backend-dotnet-development**. Clean Architecture, SOLID, DRY, YAGNI, reusable services, proper

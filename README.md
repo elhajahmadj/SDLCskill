@@ -16,16 +16,48 @@ project and ask for a new project or any feature/fix/refactor; `sdlc-skill` sequ
 - **Existing project** → `sdlc-skill` runs the full change lifecycle: scope triage → requirements →
   backend → frontend → mobile → UI/UX → security → unit/API/UI tests → review → documentation → commit.
 
-## Technology stack (kept the same for every project)
+## How it works
 
-- **Backend:** .NET 10 + Aspire, event-driven **microservices** (outbox→inbox over RabbitMQ), YARP API
-  gateway, EF Core, Clean Architecture, SOLID/DRY/KISS/YAGNI.
-- **Web:** Angular. **Mobile:** Expo / React Native.
-- **Tests:** xUnit + FluentAssertions + Moq + Bogus (backend unit), Jest / jest-expo (frontend unit),
-  over-the-wire xUnit (API/integration), NUnit + Playwright (functional/UI), NBomber (performance).
+You interact with **one skill — the `sdlc-skill` conductor**. It doesn't do the work itself; it detects
+the situation and calls the right specialist skills in a fixed order, enforcing tests, docs, and review at
+every step. A typical run:
+
+1. **Mode detection** — empty workspace → scaffold a new project (`project-scaffold`); otherwise continue
+   with the change.
+2. **Scope triage** — classify the change and state which layers it touches (and why others are N/A).
+3. **Requirements** (`requirements`) — record what's being built + acceptance criteria.
+4. **Plan** (`planning-skill`) — produce a detailed, codebase-grounded plan for *how* to build/fix it
+   **before any code** (files to touch per layer, data/contract/event changes, build order, edge cases,
+   test plan). Every later phase executes against this plan.
+5. **Build** — backend → web → mobile (`backend-dotnet-development`, `frontend-development`, `mobile-dev`),
+   then UI/UX craft (`ui-ux-skill`, `apple-design`, `mobile-ui-ux`).
+6. **Harden** — security pass (`VibeSec-Skill` + an automated review).
+7. **Test** — unit + API/integration + functional (+ performance when relevant) are written and the unit
+   tests run green.
+8. **Review & document** — final code review (`code-review-skill`) then a full docs sweep (`docs-skill`),
+   and commit only when you ask.
+
+It leans on **graphify** (a code knowledge graph) to plan and reason about the real codebase, not from
+memory.
+
+## Technology stack & languages (kept the same for every project)
+
+| Tier | Language(s) | Framework / stack |
+|------|-------------|-------------------|
+| **Backend** | **C# (.NET 10)** | .NET Aspire, event-driven **microservices** (outbox→inbox over RabbitMQ), YARP API gateway, EF Core, Clean Architecture, SOLID/DRY/KISS/YAGNI |
+| **Web frontend** | **TypeScript** | **Angular** (SCSS/CSS, design-tokens) |
+| **Mobile** | **TypeScript** | **React Native** via **Expo** (managed workflow) |
+| **Backend tests** | C# | xUnit + FluentAssertions + Moq + Bogus (unit); over-the-wire xUnit (API/integration); NUnit + Playwright (functional/UI); NBomber (performance) |
+| **Frontend tests** | TypeScript | Jest (web), jest-expo (mobile) |
+| **Infra / tooling** | YAML / PowerShell / Node | Docker Compose, Aspire AppHost, `scripts/*`, `docs/html/build.mjs` |
+
 - **Docs registry:** `requirements.md`, `dependencies.md`, `handoff.md`, `memory.md`, and `docs/*`
   (featurePlans/featurePrompts/agent-suggestions/priorityReadyFeatures + the test docs), with the
   `F-###` / `D-###` / `AS-###` / `AF-###` / `PF-###` ID conventions.
+
+> The stack is intentionally fixed so every project the bundle produces looks and builds the same way.
+> Adapting it to another stack (e.g. a different backend language or web framework) is possible but is a
+> deliberate fork of the skills, not a per-project toggle.
 
 ## Branding per project
 
@@ -54,6 +86,7 @@ to plain search only if it can't install.
 | `sdlc-skill` | **Conductor** — orchestrates the whole lifecycle (start here) |
 | `project-scaffold` | Greenfield: build the blank full-stack project + all test projects + docs |
 | `requirements` | Feature/requirements registry (`requirements.md`) |
+| `planning-skill` | **Detailed implementation plan** before any code (the first substantive step) |
 | `backend-dotnet-development` | .NET backend standards (Clean Arch, DI, EF, events) |
 | `frontend-development` | Angular web standards |
 | `mobile-dev` | Expo / React Native mobile + parity |
@@ -87,8 +120,8 @@ Then invoke the conductor — e.g. "scaffold a new project" (greenfield) or "imp
 
 Most skills here are **first-party** (written for the original project, then genericized) and are released
 under the **MIT License** — see [`LICENSE`](LICENSE). A few are **third-party** components redistributed
-under their own permissive licenses (claudekit's `design-system` — MIT; `VibeSec-Skill` — Apache-2.0),
-with their notices preserved. Full attribution and provenance are in [`CREDITS.md`](CREDITS.md).
+under their own permissive licenses (claudekit's `design-system` — MIT; `apple-design` by Peilin Wu —
+MIT; `VibeSec-Skill` — Apache-2.0), with their notices preserved. Full attribution and provenance are in [`CREDITS.md`](CREDITS.md).
 
 If you authored a bundled skill and want attribution corrected or a component removed, please open an
 issue. Before relying on the third-party components commercially, verify their licenses for your use case.
