@@ -20,7 +20,28 @@ project and ask for a new project or any feature/fix/refactor; `sdlc-skill` sequ
 
 You interact with **one skill — the `sdlc-skill` conductor**. It doesn't do the work itself; it detects
 the situation and calls the right specialist skills in a fixed order, enforcing tests, docs, and review at
-every step. A typical run:
+every step.
+
+```mermaid
+flowchart TD
+    A([Invoke sdlc-skill]) --> B{Empty workspace?}
+    B -- yes --> S[project-scaffold<br/>build blank full-stack project]
+    S --> P
+    B -- no --> T[Scope triage]
+    T --> R[requirements<br/>record feature + acceptance criteria]
+    R --> P[planning-skill<br/>detailed plan BEFORE any code]
+    P --> BK[backend-dotnet-development<br/>C# / .NET]
+    BK --> FE[frontend-development<br/>TypeScript / Angular]
+    FE --> MO[mobile-dev<br/>TypeScript / React Native · Expo]
+    MO --> UX[ui-ux-skill · apple-design · mobile-ui-ux]
+    UX --> SEC[VibeSec-Skill<br/>security pass]
+    SEC --> TST[tests: unit · API · functional · perf]
+    TST --> REV[code-review-skill<br/>final quality gate]
+    REV --> DOC[project-handoff · docs-skill<br/>sync docs + priority view]
+    DOC --> C([Commit — only when asked])
+```
+
+A typical run:
 
 1. **Mode detection** — empty workspace → scaffold a new project (`project-scaffold`); otherwise continue
    with the change.
