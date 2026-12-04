@@ -135,13 +135,16 @@ Seed all of these at root / under `docs/` (the same registry the rest of the bun
 - `dependencies.md` — external services/credentials/infra still needed (`D-###`).
 - `handoff.md` — architecture + current state (seed with the founding decisions).
 - `memory.md` — standing conventions + key decisions (seed with Step-0 answers).
-- `docs/featurePlans.md` + `docs/featurePrompts.md` — paired plans/prompts (`F-###` ↔ `PF-###`).
-- `docs/agent-suggestions.md` (`AS-###`), `docs/AI-Flags.md` (`AF-###`), `docs/ready-for-dev.md`,
-  `docs/priorityReadyFeatures.md`.
-- Test docs: `docs/api-tests.md`, `docs/ui-tests.md`, `docs/unit-tests.md`,
-  `docs/performance-tests.md`, `docs/missing-tests.md`.
-- `docs/application-guide.md` (big-picture), `docs/design-system.md` (the design-tokens doc),
-  `docs/html/build.mjs` (HTML mirror generator) if HTML mirrors are wanted.
+- `docs/plans.md` — detailed implementation plans for picked-up items; each entry = the plan + an
+  `## Execution` section (`F-###`/`D-###`).
+- `docs/backlog.md` — the single backlog + ideas + risks, in sections: **Ready for Dev** (ranked),
+  **Suggestions** (`AS-###`), **Risks / AI-Flags** (`AF-###`).
+- `docs/tests.md` — test registry with **Unit / API-Integration / Functional / Performance** sections;
+  `docs/missing-tests.md` — coverage gaps with reasons.
+- `docs/application-guide.md` (big-picture), `docs/design-system.md` (the design-tokens doc).
+- `docs/html/build.mjs` — HTML mirror generator. It writes `docs/html/*.html` mirrors **and a navigation
+  hub `documentsIndex.html` at the repo root** that links every generated doc (like a docs index). Register
+  each doc in `build.mjs` so it renders and `--check` passes.
 
 ## Verify before handing off
 

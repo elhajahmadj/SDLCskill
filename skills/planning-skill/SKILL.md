@@ -8,7 +8,7 @@ description: >-
   and open decisions. Invoked FIRST by sdlc-skill (right after the requirement is understood and
   recorded, before backend/frontend/mobile work) so every later phase executes a vetted plan rather
   than improvising. Also use standalone when asked to "plan this", "how should we build/fix this",
-  "write a plan", "design the approach", or before running/authoring a PF-### prompt. Triggers:
+  "write a plan", "design the approach", or before running a plan (F-###). Triggers:
   plan, planning, how to implement, how to fix, design the approach, implementation plan, break this
   down, scope this, before coding.
 ---
@@ -23,8 +23,8 @@ mechanical and low-risk.
 
 > **Where it runs.** `sdlc-skill` invokes `planning-skill` in Phase 1, **after** the request is
 > understood and the requirement is recorded (`requirements` skill) and **before** Phase 2 (backend).
-> For a backlog item, the plan is captured in `docs/featurePlans.md` and paired with a `PF-###` prompt
-> (`prompt-skill`). For an in-flight change, the plan guides the current cycle directly.
+> For a backlog item, the plan is captured in `docs/plans.md` — including an `## Execution` section (the
+> execute-ready steps to run it cold). For an in-flight change, the plan guides the current cycle directly.
 
 ## Principle
 
@@ -98,9 +98,9 @@ Produce a plan with these sections (keep it concrete — real paths, real types,
 
 ## Step 4 — Record and hand off
 
-- **Backlog item** → write the plan into `docs/featurePlans.md` (the approach + files to look at/touch +
-  phasing + revealed dependencies) and pair a `PF-###` prompt via `prompt-skill`. **In-flight change** →
-  keep the plan as the working spec for this cycle.
+- **Backlog item** → write the plan into `docs/plans.md` (the approach + files to look at/touch + phasing
+  + revealed dependencies) **including an `## Execution` section** — the ordered, execute-ready steps so a
+  future session can run it cold. **In-flight change** → keep the plan as the working spec for this cycle.
 - **Surface the plan to the user** before heavy implementation when the approach has a meaningful
   trade-off or an irreversible choice; otherwise proceed.
 - Hand control back to `sdlc-skill` to execute Phases 2→14 against this plan. If implementation reveals

@@ -101,7 +101,7 @@ Every scenario asserts against an **SLO** (service-level objective) resolved fro
 literal. The SLO minimally sets: **p95 latency (ms)**, optionally **p99**, **max error-rate (%)**, and an
 optional **min throughput (req/s)**. `SloAssert` fails the test if p95 > target, error-rate > target, or
 throughput < min. Choosing an SLO is part of the task — a scenario without a documented SLO in
-`docs/performance-tests.md` is not done. Never assert "it didn't crash"; assert the numbers.
+`docs/tests.md` (Performance section) is not done. Never assert "it didn't crash"; assert the numbers.
 
 ### 5. Load profiles are named + shared (no inline injection rates)
 Injection shapes live in `LoadProfiles` (Infrastructure), parameterized from config, one per kind:
@@ -171,7 +171,7 @@ inline trait strings; a hardcoded BaseUrl; a committed secret; a client-per-requ
    coverlet), `IsTestProject=true`, references to `Infrastructure` + `Shared`, **no appsettings items**.
 3. Add a `Services:<Service>` entry (if missing) + the endpoint's SLO to the central `appsettings.json`.
 4. `Constants/PerfEndpoints.cs` + `TraitNames.cs`; one **Smoke** scenario proving the pipeline green.
-5. Register the project in `App.Performance.sln`. Record the new scenarios + SLOs in `docs/performance-tests.md`.
+5. Register the project in `App.Performance.sln`. Record the new scenarios + SLOs in `docs/tests.md` (Performance section).
 
 ---
 
@@ -181,7 +181,7 @@ inline trait strings; a hardcoded BaseUrl; a committed secret; a client-per-requ
 - [ ] No per-project appsettings; config changes went into the central file; no committed secret (`PERF_` env).
 - [ ] Every scenario is an xUnit `[Fact]` with a `TraitNames` category, a stable name, a warmup, a **named
       load profile**, and an **`SloAssert`** against a config SLO (no inline rates/SLOs, no "didn't crash").
-- [ ] Every asserted endpoint has a documented SLO in `docs/performance-tests.md`.
+- [ ] Every asserted endpoint has a documented SLO in `docs/tests.md` (Performance section).
 - [ ] `Shared`/`Infrastructure` changes matched by unit tests (or gap documented); the perf solution restores + builds.
 - [ ] Heavy profiles (Stress/Spike/Soak) are NOT wired into the per-PR gate.
 
@@ -218,4 +218,4 @@ all services + Postgres up; CI compile-gates the suite and runs only the Smoke p
 For a hot **in-process** code path (serialization, pricing math, token issuance) where you need nanosecond-level,
 allocation-aware measurement — **not** over-the-wire load — use **BenchmarkDotNet** in a dedicated
 `*.Benchmarks` console project (Release-only, `[MemoryDiagnoser]`). It is out of scope for the NBomber
-load suite; keep the two separate. Document any benchmark + its baseline in `docs/performance-tests.md`.
+load suite; keep the two separate. Document any benchmark + its baseline in `docs/tests.md` (Performance section).

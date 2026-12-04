@@ -12,7 +12,7 @@ description: >-
   and enforces full-application impact analysis. Apply automatically to development requests unless
   the user explicitly overrides it. Triggers: new project, scaffold/bootstrap, new/add/implement/
   update/modify/enhance feature, fix bug, fix issue, refactor, change or remove functionality, add
-  support for, update behavior, work on F-### / AS-###, run prompt PF-### / PD-###.
+  support for, update behavior, work on F-### / AS-###, run plan F-### / D-###.
 ---
 
 # SDLC Skill — the conductor
@@ -110,8 +110,7 @@ surfaces becomes a new `AS-###`, not scope creep into the current item.
 | Functional (UI) tests | `functional-testing` |
 | Performance / load tests (opt-in) | `performance-testing` |
 | Documentation | `project-handoff` + `docs-skill` |
-| Paired plan/prompt registry | `prompt-skill` |
-| Priority view | `priorityFeatures` |
+| Backlog ranking | `priorityFeatures` (ranks the Ready-for-Dev section of `docs/backlog.md`) |
 | Final review | `code-review-skill` + the native `/code-review` (when available) |
 
 > **Performance testing is opt-in.** Invoke `performance-testing` when a change touches a perf-sensitive
@@ -122,6 +121,7 @@ surfaces becomes a new `AS-###`, not scope creep into the current item.
 
 "Update the docs" always means **all** of these, kept consistent with each other (link by ID):
 
+**Root — source of truth**
 - **`requirements.md`** — what the product does: each feature + functional requirements, acceptance
   criteria, status (the `requirements` skill). Features get `F-###`.
 - **`dependencies.md`** — what the product still needs: subsystems / external services / credentials /
@@ -130,18 +130,28 @@ surfaces becomes a new `AS-###`, not scope creep into the current item.
   (the `project-handoff` skill).
 - **`memory.md`** — the living working-context log: active workstreams, standing conventions,
   cross-cutting rules, key decisions. Create it if absent.
-- **`docs/featurePlans.md`** — forward-looking implementation plans for backlog items not yet built:
-  approach, files to look at, files to touch, phasing, revealed dependencies. Written when an item is
-  picked up; removed when fully implemented (it lives on in `requirements.md`/`handoff.md`).
-- **`docs/featurePrompts.md`** — an execute-ready prompt paired 1:1 with each plan (`PF-###`/`PD-###`,
-  "P" + the plan's ref), maintained by **`prompt-skill`**. Authored/refreshed in the same turn as its
-  plan; moved to `# Executed` when the feature ships.
-- **`docs/agent-suggestions.md`** — the living register of assistant-proposed improvements (`AS-###`)
-  surfaced while implementing. After every change, capture anything noticed-but-not-done (latent bug,
-  follow-up, duplication, missing test, hardening) as a new `AS-###` (dedupe first; cross-link). When a
-  suggestion is picked up, mark it **Promoted → F-###/D-###/AF-###** or **Done**. Advisory only.
-- **`docs/priorityReadyFeatures.md`** — the ranked "what to build next" view. Shipped rows removed;
-  empty tiers say `_None._`; new open `AS-###` ranked (or regenerate with `priorityFeatures`).
+
+**`docs/` — planning & backlog (two docs)**
+- **`docs/plans.md`** — detailed implementation plans for picked-up items (the `planning-skill`). Each
+  entry carries the approach, the files to look at and to touch per layer, phasing, revealed
+  dependencies, **and an `## Execution` section** — the execute-ready steps to run it cold (what used to
+  be a separate paired prompt). IDs `F-###`/`D-###`. Written when an item is picked up; when shipped, the
+  detail is removed to a `## Completed` list. "Run plan `F-###`" pulls that entry and implements it.
+- **`docs/backlog.md`** — the single backlog + ideas + risks, in sections: **Ready for Dev** (ranked
+  High/Med/Low — regenerate with `priorityFeatures`), **Suggestions** (`AS-###` — improvements surfaced
+  but deferred; after every change log anything noticed-but-not-done, deduped + cross-linked; promote to
+  `F-###`/`D-###`/`AF-###` or mark Done when picked up), and **Risks / AI-Flags** (`AF-###` — standing
+  risks). Shipped/closed rows removed; empty sections say `_None._`.
+
+**`docs/` — testing**
+- **`docs/tests.md`** — the test registry, in sections: **Unit**, **API/Integration**, **Functional (UI)**,
+  **Performance**.
+- **`docs/missing-tests.md`** — coverage gaps with a reason (never a silent skip).
+
+**`docs/` — product & generated**
+- **`docs/application-guide.md`** — end-to-end "how the app works".
+- **`docs/html/*` + root `documentsIndex.html`** — generated HTML mirrors of the docs **plus a navigation
+  hub at the repo root** that links them all (`node docs/html/build.mjs` regenerates both).
 
 **How an item is recorded in `requirements.md`:** a product feature gets (or updates) its `F-###` entry
 with requirements, acceptance criteria, and status. A DX / tooling / test-only item that adds no product
@@ -156,18 +166,17 @@ Follow this order unless the project architecture requires otherwise.
 
 ### Phase 1 — Requirement analysis
 
-**Executing a paired prompt (MANDATORY FIRST STEP when the work is "run prompt PF-### / PD-### …").**
-A prompt in `docs/featurePrompts.md` is a **condensed pointer to its plan, not the whole spec.** Before
-writing code you MUST open and read the **paired plan** it references (`F-###`/`D-###` in
-`docs/featurePlans.md`; the prompt's header links it) and understand its approach, the files to look at
-and touch, phasing, revealed dependencies, and acceptance criteria — the plan is the source of truth. If
-the plan is missing/ambiguous/contradicts the prompt, resolve that **before** implementing. Retire the
-pair together on completion (plan → `## Completed / removed`, prompt → `# Executed`).
+**Executing a plan (MANDATORY FIRST STEP when the work is "run plan F-### / D-### …").** A plan entry in
+`docs/plans.md` is the **source of truth for scope.** Before writing code you MUST open and read the full
+entry — its approach, the files to look at and touch, phasing, revealed dependencies, acceptance
+criteria, and its `## Execution` section (the execute-ready steps). If the plan is missing or ambiguous,
+resolve that **before** implementing. On completion, retire the entry (move its detail to
+`## Completed`).
 
 Before writing code, understand the request, expected behavior, affected systems, existing architecture,
 and impact areas (backend/frontend/mobile/UI/DB/tests, and whether `handoff.md` needs updating).
 **Create a plan before implementation.** If the work maps to a backlog item, capture its plan in
-`docs/featurePlans.md` first.
+`docs/plans.md` first.
 
 Then invoke **requirements**: record the feature/change in `requirements.md` with status
 Planned/In progress, its functional requirements, and acceptance criteria. If `requirements.md` doesn't
@@ -186,7 +195,7 @@ layer (backend/web/mobile/API/DB/tests), data/contract/event changes, the step-b
 cases, security target classes, the cross-layer test plan (including the failing-first/red-guard test),
 acceptance criteria, dependencies, and open decisions. The rest of this workflow (Phases 2→14) executes
 **against that plan**; if implementation reveals the plan was wrong, stop and revise the plan rather than
-improvising. For a backlog item the plan lands in `docs/featurePlans.md` paired with a `PF-###` prompt.
+improvising. For a backlog item the plan lands in `docs/plans.md` (with its `## Execution` section).
 
 ### Phase 2 — Backend development
 Invoke **backend-dotnet-development**. Clean Architecture, SOLID, DRY, YAGNI, reusable services, proper
@@ -259,7 +268,8 @@ without breaking functionality (defense-in-depth / fail-closed / least-privilege
 Then run the native **`/security-review`** (when available) over the diff as an automated SAST pass and
 triage its findings the same way. Any real finding is fixed here, or — if it depends on a missing
 subsystem/credential — recorded in `dependencies.md` and, when it's a standing risk, logged in
-`docs/AI-Flags.md` (`AF-###` paired with an `AS-###`). A security-sensitive finding that can't be fixed
+the **Risks / AI-Flags** section of `docs/backlog.md` (`AF-###`, cross-linked with an `AS-###`). A
+security-sensitive finding that can't be fixed
 now is surfaced, never silently shipped.
 
 ### Phase 8 — Backend unit testing
@@ -287,10 +297,10 @@ Invoke **project-handoff**: update `handoff.md` (features, architecture, decisio
 current status, known issues, future work) so it always reflects current state. Also finalize the
 feature's `requirements.md` entry (status Done, acceptance criteria met, final scope + any deviation +
 change-log line). Update `dependencies.md` (new/deferred dependency; mark `Available` when provisioned),
-`memory.md` (new convention/decision/direction + workstream status), `docs/agent-suggestions.md` (new
-`AS-###` for anything surfaced-but-deferred; promote/retire delivered ones), and `docs/featurePlans.md`
-(remove a fully-implemented plan; trim a partial one). Regenerate HTML views for any rendered doc that
-changed.
+`memory.md` (new convention/decision/direction + workstream status), the **Suggestions** section of
+`docs/backlog.md` (new `AS-###` for anything surfaced-but-deferred; promote/retire delivered ones), and
+`docs/plans.md` (remove a fully-implemented plan to `## Completed`; trim a partial one). Regenerate HTML
+views for any rendered doc that changed.
 
 ### Phase 13 — Final code review
 Invoke **code-review-skill** — the final quality gate (backend, frontend, mobile, tests, UI/UX, docs:
@@ -305,15 +315,15 @@ update test counts. Do not complete until both reviews pass.
 
 ### Phase 14 — Documentation sweep (docs-skill) — ALWAYS LAST
 After code review passes, invoke **docs-skill** as the final step — the deterministic safety net that
-reconciles **every** project document with the code + tests just produced, in DAG order: **Phase 1
-(parallel)** the test docs (`docs/api-tests.md` + `docs/ui-tests.md` + `docs/performance-tests.md` +
-`docs/unit-tests.md`) → **Phase 2** `docs/missing-tests.md` → **Phase 3 (parallel)** `requirements.md` +
-`dependencies.md` + `docs/AI-Flags.md` → **Phase 3b** `docs/application-guide.md` → **Phase 3c**
-`docs/ready-for-dev.md` + `docs/featurePlans.md` + `docs/featurePrompts.md` → **Phase 3d**
-`docs/agent-suggestions.md` → **Phase 4** `docs/pre-release-checklist.md` + `docs/legal-reminders.md`
-(check-if-needed) → **Phase 5** `memory.md` + `handoff.md`. It regenerates the HTML
-(`node docs/html/build.mjs`), emits a per-doc coverage checklist (each doc `updated`/`no-change-needed`),
-and commits + pushes. Running docs-skill does **not** excuse skipping the Phase 1 & 12 doc updates during
+reconciles **every** project document with the code + tests just produced, in DAG order: **Phase 1**
+`docs/tests.md` (its Unit / API / Functional / Performance sections) → **Phase 2** `docs/missing-tests.md`
+→ **Phase 3 (parallel)** `requirements.md` + `dependencies.md` + the **Risks / AI-Flags** section of
+`docs/backlog.md` → **Phase 3b** `docs/application-guide.md` → **Phase 3c** `docs/plans.md` + the
+**Ready for Dev** section of `docs/backlog.md` → **Phase 3d** the **Suggestions** section of
+`docs/backlog.md` → **Phase 4** `docs/pre-release-checklist.md` + `docs/legal-reminders.md`
+(check-if-needed) → **Phase 5** `memory.md` + `handoff.md`. It regenerates the HTML + the root
+`documentsIndex.html` hub (`node docs/html/build.mjs`), emits a per-doc coverage checklist (each doc
+`updated`/`no-change-needed`), and commits + pushes. Running docs-skill does **not** excuse skipping the Phase 1 & 12 doc updates during
 the build — it's the final reconciliation guarantee. If `docs-skill` isn't installed, walk the same DAG
 by hand and put a one-line coverage list in your report. Also handle the priority view.
 
@@ -350,13 +360,14 @@ A task is complete only when:
   typecheck is **not** a substitute for tests, and skips are never silent
 - ✓ **New tests shown to fail without the change** (failing-first for a bug, red for a guard)
 - ✓ **Scope triage stated** (Step 0): applicable phases + a reason for each N/A one
-- ✓ **Priority view updated**; mobile parity handled; every new `AF-###` has its paired `AS-###`
+- ✓ **Backlog ranking updated** (`docs/backlog.md` Ready-for-Dev section); mobile parity handled; every
+  new `AF-###` has its cross-linked `AS-###`
 - ✓ **The user's running environment left alone**; **committed/pushed only as asked**
 - ✓ `requirements.md` / `dependencies.md` / `handoff.md` / `memory.md` updated as applicable
-- ✓ `docs/featurePlans.md` + `docs/featurePrompts.md` kept in lockstep (plan removed + logged in
-  "Completed / removed"; prompt moved to `# Executed` when shipped)
-- ✓ `docs/agent-suggestions.md` updated (surfaced-but-deferred logged; delivered ones promoted/done)
-- ✓ HTML views regenerated for any rendered doc that changed
+- ✓ `docs/plans.md` updated (plan written for a picked-up item; a shipped plan's detail removed to
+  `## Completed`; a partial plan trimmed to the remainder)
+- ✓ `docs/backlog.md` updated (Suggestions: surfaced-but-deferred logged; delivered ones promoted/done)
+- ✓ HTML views + root `documentsIndex.html` regenerated for any rendered doc that changed
 - ✓ Final code review passed (Phase 13); **docs-skill run as the final step** (Phase 14)
 
 ## Important rules

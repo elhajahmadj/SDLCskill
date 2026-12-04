@@ -30,7 +30,7 @@ original work in this repo:
 `sdlc-skill` · `project-scaffold` · `planning-skill` · `requirements` · `backend-dotnet-development` ·
 `frontend-development` · `mobile-dev` · `ui-ux-skill` · `mobile-ui-ux` · `backend-unit-tests` ·
 `frontend-unit-tests` · `api-testing` · `functional-testing` · `project-handoff` · `code-review-skill` ·
-`priorityFeatures` · `performance-testing` · `docs-skill` · `prompt-skill`
+`priorityFeatures` · `performance-testing` · `docs-skill`
 
 ## A note on provenance
 
