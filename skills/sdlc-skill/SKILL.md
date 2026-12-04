@@ -1,0 +1,381 @@
+---
+name: sdlc-skill
+description: >-
+  Master SDLC orchestration skill — the conductor for ALL software development on a project. Invoke it
+  whenever the user requests: a new project, or new/add/create/implement/update/modify/enhance a
+  feature, fix a bug/issue, refactor code, change or remove functionality, add support for something,
+  or update application behavior. For a greenfield (empty) workspace it first scaffolds the whole
+  project via project-scaffold; for an existing one it sequences every development skill through the
+  full lifecycle (scope triage → requirements → backend → frontend → mobile → UI/UX → security →
+  unit/API/UI testing → review → documentation → commit) so every change is correct, tested,
+  documented, maintainable and production-ready. It does not replace other skills; it sequences them
+  and enforces full-application impact analysis. Apply automatically to development requests unless
+  the user explicitly overrides it. Triggers: new project, scaffold/bootstrap, new/add/implement/
+  update/modify/enhance feature, fix bug, fix issue, refactor, change or remove functionality, add
+  support for, update behavior, work on F-### / AS-###, run prompt PF-### / PD-###.
+---
+
+# SDLC Skill — the conductor
+
+This is the **master orchestration skill** for all software development on a project. It conducts the
+whole engineering lifecycle and delegates each phase to a specialized skill. It does **not** replace
+those skills — it ensures every change (and every new project) follows the complete lifecycle and all
+project standards. Apply automatically unless the user explicitly overrides it.
+
+> **Naming.** `App` is a **placeholder** for the real project name chosen at init (PascalCase for .NET
+> namespaces — `App.Service.Identity`, `AppDbContext`, `App.sln` — kebab-case for folders). Substitute
+> the real name everywhere.
+
+## Primary goal
+
+Every change is correct, consistent, tested, documented, maintainable, architecturally sound, and
+production-ready. Every feature or bug fix considers **Backend, Frontend, Mobile, UI/UX, Security,
+Testing, Documentation, and Final Code Review** — every area is considered; an area the change has no
+surface in is recorded as N/A with a reason (Step 0), never silently ignored.
+
+## Before you start — tooling check (run EVERY time, before Mode detection)
+
+**graphify-first for codebase lookups — and auto-install it if missing.** graphify is the default way to
+answer any codebase / architecture / impact question (`graphify query`, `graphify explain`,
+`graphify path`) before reaching for grep/Read.
+
+1. **Check:** is the `graphify` CLI available (`graphify --help`)?
+2. **If not installed, install it automatically** (don't just fall back to grep):
+   - Ensure `uv` is present (`uv --version`). If missing, install it: Windows `winget install --id
+     astral-sh.uv -e` (or `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`); macOS/Linux
+     `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+   - Install graphify: **`uv tool install graphifyy`** (the PyPI package is `graphifyy`; the CLI is
+     `graphify`). Re-check `graphify --help`.
+   - If installation genuinely can't proceed (no network / no install rights), say so once and fall back
+     to grep/Read for this session.
+3. **Build/refresh the graph** for the project if absent or stale: `graphify install --project` (first
+   time) or `graphify update .` (incremental, AST-only, no API cost; no-op if not installed). The graph
+   lives in `graphify-out/` (git-ignored).
+4. **Use it** as the default for codebase questions across every phase; fall back to grep/Read only for a
+   single known-file lookup or if step 2 couldn't install it.
+
+## Mode detection — new project vs existing (run FIRST)
+
+Decide whether this is a **greenfield** workspace or an **existing** project:
+
+- **Greenfield** = no solution/app yet (empty repo, no `*.sln`, no `src/`). → **Invoke
+  `project-scaffold` first.** It gathers the project name, initial services, platforms, and the
+  **brand (colors + fonts)**, then generates the full skeleton — backend microservices + gateway +
+  Aspire AppHost, Angular web app, Expo/React Native mobile app, every test project, the design-tokens
+  source of truth, and the documentation set — and verifies it builds and runs. Only once the skeleton
+  is green do you proceed to feature work below. Do **not** hand-build structure here; that is
+  `project-scaffold`'s job.
+- **Existing** = a solution/app already exists. → Skip scaffolding and go to **Step 0 — Scope triage**.
+
+When in doubt, check for `*.sln` / `src/` / `package.json`; if none, treat as greenfield and confirm the
+project name with the user before scaffolding.
+
+## Step 0 — Scope triage (before Phase 1)
+
+Classify the change, then say in one line which phases apply and why the others don't. "N/A" means the
+change has **no surface** in that area, never that it looks small.
+
+| Change type | Typically applies | Typically N/A (state why) |
+|-------------|-------------------|---------------------------|
+| Product feature / behavior change | All phases; mobile parity | — |
+| Bug fix | Phase 1, the affected layer(s), a failing-first test, security if it touches input/auth/data | Layers it doesn't touch |
+| Tooling / DX / CI / AppHost / scripts | Phase 1, 7, 7b, tests **for the tooling itself**, 12–14 | Frontend, mobile UI, UI/UX, API, functional — when no screen or endpoint changes |
+| Docs-only | Phase 12–14 | All code and test phases |
+| Test-only / guard | Phase 1, 7, 8–11 as relevant, 12–14 | Product layers |
+| Dependency bump | Install, full unit suites, typecheck, audit tools, 12–14 | Usually UI/UX |
+
+Tooling and test-only changes still ship tests and still go through review.
+
+### Several items in one request
+"Work on F-203, F-204 and F-205" means one full cycle **per item**, in order: implement → tests →
+review → docs → commit (and push, if asked) → next. Don't batch into one commit. Anything an item
+surfaces becomes a new `AS-###`, not scope creep into the current item.
+
+## Skill map
+
+| Phase area | Skill to invoke |
+|------------|-----------------|
+| New-project scaffolding | `project-scaffold` (greenfield only) |
+| Requirements registry | `requirements` |
+| Backend | `backend-dotnet-development` |
+| Frontend | `frontend-development` |
+| Mobile | `mobile-dev` |
+| UI/UX (web) | `ui-ux-skill` (design-tokens compliance + brand capture) + `apple-design` (interaction/motion/material craft) |
+| Mobile UI/UX | `mobile-ui-ux` + `apple-design` |
+| Security | `VibeSec-Skill` + the native `/security-review` (when available) |
+| Backend unit tests | `backend-unit-tests` |
+| Frontend unit tests | `frontend-unit-tests` |
+| API tests | `api-testing` |
+| Functional (UI) tests | `functional-testing` |
+| Performance / load tests (opt-in) | `performance-testing` |
+| Documentation | `project-handoff` + `docs-skill` |
+| Paired plan/prompt registry | `prompt-skill` |
+| Priority view | `priorityFeatures` |
+| Final review | `code-review-skill` + the native `/code-review` (when available) |
+
+> **Performance testing is opt-in.** Invoke `performance-testing` when a change touches a perf-sensitive
+> hot path (auth, high-traffic reads, gateway) or the user asks for load/latency/throughput coverage.
+> Like integration/functional, perf tests are authored + compile-verified; the user runs the actual load.
+
+## Documentation set (what "update the docs" means)
+
+"Update the docs" always means **all** of these, kept consistent with each other (link by ID):
+
+- **`requirements.md`** — what the product does: each feature + functional requirements, acceptance
+  criteria, status (the `requirements` skill). Features get `F-###`.
+- **`dependencies.md`** — what the product still needs: subsystems / external services / credentials /
+  infrastructure that are missing, deferred, or gated (`D-###`), with what each unblocks.
+- **`handoff.md`** — how it's built: architecture, decisions, current state, known issues, next steps
+  (the `project-handoff` skill).
+- **`memory.md`** — the living working-context log: active workstreams, standing conventions,
+  cross-cutting rules, key decisions. Create it if absent.
+- **`docs/featurePlans.md`** — forward-looking implementation plans for backlog items not yet built:
+  approach, files to look at, files to touch, phasing, revealed dependencies. Written when an item is
+  picked up; removed when fully implemented (it lives on in `requirements.md`/`handoff.md`).
+- **`docs/featurePrompts.md`** — an execute-ready prompt paired 1:1 with each plan (`PF-###`/`PD-###`,
+  "P" + the plan's ref), maintained by **`prompt-skill`**. Authored/refreshed in the same turn as its
+  plan; moved to `# Executed` when the feature ships.
+- **`docs/agent-suggestions.md`** — the living register of assistant-proposed improvements (`AS-###`)
+  surfaced while implementing. After every change, capture anything noticed-but-not-done (latent bug,
+  follow-up, duplication, missing test, hardening) as a new `AS-###` (dedupe first; cross-link). When a
+  suggestion is picked up, mark it **Promoted → F-###/D-###/AF-###** or **Done**. Advisory only.
+- **`docs/priorityReadyFeatures.md`** — the ranked "what to build next" view. Shipped rows removed;
+  empty tiers say `_None._`; new open `AS-###` ranked (or regenerate with `priorityFeatures`).
+
+**How an item is recorded in `requirements.md`:** a product feature gets (or updates) its `F-###` entry
+with requirements, acceptance criteria, and status. A DX / tooling / test-only item that adds no product
+behavior gets a dated **change-log line** instead, ending "No product behavior changes." when true.
+
+When a change touches these, update them together, then regenerate any HTML views
+(`node docs/html/build.mjs`) whenever a rendered doc changes.
+
+## Development workflow
+
+Follow this order unless the project architecture requires otherwise.
+
+### Phase 1 — Requirement analysis
+
+**Executing a paired prompt (MANDATORY FIRST STEP when the work is "run prompt PF-### / PD-### …").**
+A prompt in `docs/featurePrompts.md` is a **condensed pointer to its plan, not the whole spec.** Before
+writing code you MUST open and read the **paired plan** it references (`F-###`/`D-###` in
+`docs/featurePlans.md`; the prompt's header links it) and understand its approach, the files to look at
+and touch, phasing, revealed dependencies, and acceptance criteria — the plan is the source of truth. If
+the plan is missing/ambiguous/contradicts the prompt, resolve that **before** implementing. Retire the
+pair together on completion (plan → `## Completed / removed`, prompt → `# Executed`).
+
+Before writing code, understand the request, expected behavior, affected systems, existing architecture,
+and impact areas (backend/frontend/mobile/UI/DB/tests, and whether `handoff.md` needs updating).
+**Create a plan before implementation.** If the work maps to a backlog item, capture its plan in
+`docs/featurePlans.md` first.
+
+Then invoke **requirements**: record the feature/change in `requirements.md` with status
+Planned/In progress, its functional requirements, and acceptance criteria. If `requirements.md` doesn't
+exist, create it and back-fill. Also identify **dependencies**: if the change needs a subsystem /
+external service / credential / infra that doesn't yet exist, record it in `dependencies.md` and link it
+from the feature's entry. Never silently ship an unrecorded placeholder.
+
+**Verify assumptions in the real code.** If a frontend's `node_modules` is missing, `npm ci` first
+(setup, not a code change). Before building on an API/flag/default/env var, confirm it in the installed
+package or source, and say what you checked.
+
+### Phase 2 — Backend development
+Invoke **backend-dotnet-development**. Clean Architecture, SOLID, DRY, YAGNI, reusable services, proper
+DI, validation, error handling, secure implementation. Consider database, API, domain, service, and
+infrastructure changes.
+- **EF migrations:** add them with the project's migration helper script (rebuilds before generating),
+  or rebuild before running — otherwise migrate-on-startup fails with `PendingModelChanges`.
+- **No raw SQL:** EF Core / LINQ only (including interpolated `FromSql`/`ExecuteSql`/`SqlQuery` and raw
+  ADO.NET); a CI guard enforces it, and a genuine exception is allow-listed **with a reason**.
+- **Loosely coupled services:** a service writes only its own tables and talks to other services **only
+  through events** (`IEventPublisher.Stage` before `SaveChanges`; `IEventHandler<T>`, idempotent and
+  stale-safe). No service-to-service HTTP, no cross-service project reference, no new cross-service table
+  access. A new event goes in `App.Shared.Events` and the event catalog. If a change would make an API
+  contract asynchronous, stop and record a decision.
+
+### Phase 3 — Frontend development
+Invoke **frontend-development**. Clean architecture, component reuse, separation of concerns, proper
+state management, responsive design, accessibility, clean code. No duplicated components or business
+logic.
+
+### Phase 4 — Mobile development
+Invoke **mobile-dev**. Evaluate every frontend feature for **mobile parity**: the mobile equivalent
+exists; navigation/state/services/models updated; mobile UX considered. Mobile evolves alongside web. If
+a change is web-only for a reason, say why.
+
+### Phase 5 — UI/UX validation
+Invoke **ui-ux-skill** to choose/validate the design against the project's **design-tokens** and enforce
+compliance (typography, colors, spacing, buttons, form controls, components), accessibility, and
+consistency — reuse existing components; introduce no inconsistent styles; capture or update the brand
+tokens if they're still placeholders. Then **apple-design** for the
+interaction-craft pass on anything the user touches or that moves: press/hover feedback on the actual
+input event, interruptible spring-like motion, translucent materials + scroll-edge chrome, size-tuned
+typography, honoring `prefers-reduced-motion`/`-transparency`. Skip only for changes with no
+visual/interaction surface (document why).
+
+> **Design source of truth = the project's design-tokens** (`docs/design-system.md`, mirrored in
+> `src/frontend/web/src/styles.css` and `src/frontend/mobile/src/constants/theme.ts`), captured from the
+> user's brand at init. Use those tokens; never hard-code colours/fonts outside them. If the tokens are
+> still `PLACEHOLDER`/`FILL`, ask the user for colors + fonts (or a style-guide upload) and fill them
+> before shipping final UI.
+
+### Phase 6 — Mobile UI/UX validation
+Invoke **mobile-ui-ux**. Validate mobile design consistency, touch interactions, navigation, responsive
+behavior, usability, accessibility — same product design language as web, feels native. Then
+**apple-design** for the mobile interaction-craft pass (same bar as web): respond on the actual touch,
+interruptible spring-like motion, 1:1 gesture tracking for drags & sheets, translucent materials + depth,
+size-tuned typography, reduced-motion/-transparency. **apple-design applies to BOTH web (Phase 5) and
+mobile (Phase 6).**
+
+### Phase 7 — Internal implementation review
+Preliminary review before testing: architecture alignment, code organization, reusability, complexity,
+potential bugs, missing scenarios. Catch issues early.
+
+### Phase 7b — Security validation
+Invoke **VibeSec-Skill** on every change that touches backend, API, web, mobile, auth, data access, file
+handling, or anything consuming user input. Approach it from a bug hunter's perspective and harden
+without breaking functionality (defense-in-depth / fail-closed / least-privilege / validate-server-side
+/ encode-on-output). Walk the relevant checklists:
+- **Access control / authz** — ownership verified at the data layer (not just the route), IDOR /
+  horizontal + vertical escalation, mass-assignment field allow-listing, multi-tenant isolation.
+- **Injection & data access** — parameterized/LINQ-only queries, XXE-safe parsers, path-traversal-safe
+  file paths.
+- **Client-side** — XSS output-encoding for every input sink, CSRF on state-changing endpoints, no
+  secrets reachable from client bundles/state.
+- **Server-side** — SSRF allow-listing + internal-IP/metadata blocks on user-influenced outbound
+  requests, secure file upload (type/magic-byte/size), open-redirect allow-listing.
+- **AuthN plumbing** — JWT alg pinned + `alg:none` rejected + `exp` set, secure/HttpOnly/SameSite
+  cookies, strong password hashing (Argon2id/bcrypt/scrypt), security headers (HSTS/CSP/nosniff/frame).
+
+Then run the native **`/security-review`** (when available) over the diff as an automated SAST pass and
+triage its findings the same way. Any real finding is fixed here, or — if it depends on a missing
+subsystem/credential — recorded in `dependencies.md` and, when it's a standing risk, logged in
+`docs/AI-Flags.md` (`AF-###` paired with an `AS-###`). A security-sensitive finding that can't be fixed
+now is surfaced, never silently shipped.
+
+### Phase 8 — Backend unit testing
+Invoke **backend-unit-tests**. Hermetic xUnit + FluentAssertions + Moq + seeded Bogus tests under
+`tests/back-end unit/`, shared `App.TestCommon`. Test publishers with a recording event publisher and
+handlers for duplicates and stale events. Cover business logic + tenant/capability + negative
+side-effects + edge cases. Run/update tests; resolve failures before continuing.
+
+### Phase 9 — Frontend unit testing
+Invoke **frontend-unit-tests**. Correct framework (web Jest / mobile jest-expo); components, user
+behavior, hooks/services, loading states, error states, accessibility. Run/update tests; resolve
+failures before continuing.
+
+### Phase 10 — API (integration) testing
+Invoke **api-testing**. Over-the-wire xUnit tests of the deployed HTTP services under
+`tests/integration/`, grouped by service under `Services/`. Validate API behavior, authentication,
+authorization, validation, response contracts, and error handling.
+
+### Phase 11 — Functional (UI) testing
+Invoke **functional-testing**. Validate user workflows, navigation, forms, buttons, and critical flows
+with NUnit + Playwright + .NET under `tests/functional/` (Page Object Model).
+
+### Phase 12 — Documentation update
+Invoke **project-handoff**: update `handoff.md` (features, architecture, decisions, APIs, config,
+current status, known issues, future work) so it always reflects current state. Also finalize the
+feature's `requirements.md` entry (status Done, acceptance criteria met, final scope + any deviation +
+change-log line). Update `dependencies.md` (new/deferred dependency; mark `Available` when provisioned),
+`memory.md` (new convention/decision/direction + workstream status), `docs/agent-suggestions.md` (new
+`AS-###` for anything surfaced-but-deferred; promote/retire delivered ones), and `docs/featurePlans.md`
+(remove a fully-implemented plan; trim a partial one). Regenerate HTML views for any rendered doc that
+changed.
+
+### Phase 13 — Final code review
+Invoke **code-review-skill** — the final quality gate (backend, frontend, mobile, tests, UI/UX, docs:
+Clean Code, SOLID, DRY, YAGNI, security, performance, maintainability, test coverage, architecture). Then
+run the native **`/code-review`** (when available) over the diff for an independent correctness +
+reuse/simplification/efficiency pass; reconcile findings. **Independent reviewer agent:** where
+`/code-review` isn't available, or as a second opinion, launch a reviewer subagent matched to the
+language (`csharp-reviewer`, `typescript-reviewer`, …) with the diff, intent, what you verified, what to
+focus on, and what it must not do. **Triage every finding** (reviewers can overstate severity) — fix the
+real ones (including cheap LOW gaps), dismiss the rest with a one-line reason, re-run affected tests,
+update test counts. Do not complete until both reviews pass.
+
+### Phase 14 — Documentation sweep (docs-skill) — ALWAYS LAST
+After code review passes, invoke **docs-skill** as the final step — the deterministic safety net that
+reconciles **every** project document with the code + tests just produced, in DAG order: **Phase 1
+(parallel)** the test docs (`docs/api-tests.md` + `docs/ui-tests.md` + `docs/performance-tests.md` +
+`docs/unit-tests.md`) → **Phase 2** `docs/missing-tests.md` → **Phase 3 (parallel)** `requirements.md` +
+`dependencies.md` + `docs/AI-Flags.md` → **Phase 3b** `docs/application-guide.md` → **Phase 3c**
+`docs/ready-for-dev.md` + `docs/featurePlans.md` + `docs/featurePrompts.md` → **Phase 3d**
+`docs/agent-suggestions.md` → **Phase 4** `docs/pre-release-checklist.md` + `docs/legal-reminders.md`
+(check-if-needed) → **Phase 5** `memory.md` + `handoff.md`. It regenerates the HTML
+(`node docs/html/build.mjs`), emits a per-doc coverage checklist (each doc `updated`/`no-change-needed`),
+and commits + pushes. Running docs-skill does **not** excuse skipping the Phase 1 & 12 doc updates during
+the build — it's the final reconciliation guarantee. If `docs-skill` isn't installed, walk the same DAG
+by hand and put a one-line coverage list in your report. Also handle the priority view.
+
+## Committing and pushing
+
+- Commit and push **only when the user asked**, and only to the remote they named. Check `git remote -v`;
+  never push to a remote nobody mentioned. After pushing, confirm local and remote match.
+- One commit per delivered item: subject `<ID>: <what changed>` (e.g. `F-206: …`), body with what
+  changed, why, test counts, and "Docs updated (…)". Use the attribution trailer the project asks for.
+  Never skip hooks (`--no-verify`).
+- **Stage explicit paths.** Regenerating HTML and `core.autocrlf` leave many files differing only in line
+  endings. Check `git diff --ignore-cr-at-eol --stat` and stage only files with real changes.
+
+## Don't disturb the user's running environment
+
+The user often has the stack running (gateway `:8080`, web `:4200`), Metro (`:8081`), or an IDE.
+- Build with an isolated output path (`--artifacts-path "$env:TEMP\…"`) for unit tests **and** any
+  project build, including the AppHost, so nothing locks or overwrites their binaries.
+- Never start a second AppHost, and never kill or restart a process you didn't start. Read-only probes
+  (`GET /health`) are fine. If you find something of theirs broken, tell them; don't fix it by killing it.
+- Do live checks on spare ports and stop exactly what you started, then confirm.
+
+## Completion criteria
+
+A task is complete only when:
+
+- ✓ (Greenfield) The project skeleton was scaffolded, builds, and runs (`project-scaffold` verified)
+- ✓ Backend / Frontend changes complete; mobile parity evaluated; UI/UX validated against design-tokens
+- ✓ **Security validated** (Phase 7b): hardened against the relevant classes + the automated review run
+  over the diff; findings fixed or recorded — never silently shipped
+- ✓ **Tests added/updated and RUN** across all applicable layers (backend unit, frontend unit, API,
+  functional); unit tests run green; integration + functional authored + compile-verified
+- ✓ For any layer **not** covered, the gap is recorded in `docs/missing-tests.md` with a reason — a build/
+  typecheck is **not** a substitute for tests, and skips are never silent
+- ✓ **New tests shown to fail without the change** (failing-first for a bug, red for a guard)
+- ✓ **Scope triage stated** (Step 0): applicable phases + a reason for each N/A one
+- ✓ **Priority view updated**; mobile parity handled; every new `AF-###` has its paired `AS-###`
+- ✓ **The user's running environment left alone**; **committed/pushed only as asked**
+- ✓ `requirements.md` / `dependencies.md` / `handoff.md` / `memory.md` updated as applicable
+- ✓ `docs/featurePlans.md` + `docs/featurePrompts.md` kept in lockstep (plan removed + logged in
+  "Completed / removed"; prompt moved to `# Executed` when shipped)
+- ✓ `docs/agent-suggestions.md` updated (surfaced-but-deferred logged; delivered ones promoted/done)
+- ✓ HTML views regenerated for any rendered doc that changed
+- ✓ Final code review passed (Phase 13); **docs-skill run as the final step** (Phase 14)
+
+## Important rules
+
+Never skip a skill because a change appears small — always evaluate full-application impact; if a skill
+is not applicable, **document why**. If part of a change is deferred/gated because a subsystem / service /
+credential / infrastructure piece is missing, **record it in `dependencies.md`**.
+
+**Testing is mandatory (Phases 8–11).** Every change ships tests across all applicable layers; a
+successful build/typecheck is not coverage. **Write unit + integration + functional tests after every
+code-changing prompt, in the same turn, and RUN the unit tests before calling it done.** Integration +
+functional are authored + compile-verified here (they need the live stack / a browser). `docs/
+missing-tests.md` is only for a genuinely-blocked slice, never for skipping a whole layer.
+
+**Prove each new test bites.** A test that only passes with the change has half-proved itself. For a bug
+fix, write the test first and watch it fail; for a guard, show it red against the old behavior, then green.
+
+**Documentation is mandatory (Phase 12 + 14).** Every change updates the full doc set it touches, kept
+consistent (link by ID), then regenerate the HTML. A change isn't complete until its docs are updated.
+
+**Hooks.** If a PreToolUse hook blocks a call and asks for facts, answer briefly and retry the same call.
+Don't disable or bypass hooks.
+
+**Maintaining this bundle.** These skills live together as a portable SDLC bundle. If the project also
+installs them at user or project scope, change both copies together and keep them identical.
+
+## Goal
+
+A consistent, professional workflow where every new project starts from a solid, tested skeleton and
+every feature, enhancement, and bug fix follows the same engineering standards — leaving the application
+cleaner, better tested, more maintainable, more consistent, and more reliable. The final output is
+production-ready code.

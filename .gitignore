@@ -1,0 +1,29 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# .NET build output
+bin/
+obj/
+.artifacts/
+*.user
+
+# Python (design-system scripts)
+__pycache__/
+*.pyc
+.venv/
+
+# graphify code-graph output
+graphify-out/
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+*.swp
