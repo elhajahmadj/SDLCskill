@@ -36,8 +36,10 @@ flowchart TD
     MO --> UX[ui-ux-skill · apple-design · mobile-ui-ux]
     UX --> SEC[VibeSec-Skill<br/>security pass]
     SEC --> TST[tests: unit · API · functional · perf]
-    TST --> REV[code-review-skill<br/>final quality gate]
-    REV --> DOC[project-handoff · docs-skill<br/>sync docs + priority view]
+    TST --> REV[review-loop<br/>code-reviewer + security-reviewer agents]
+    REV -->|changes required| FIX[fix findings<br/>+ update tests]
+    FIX --> REV
+    REV -->|approved| DOC[project-handoff · docs-skill<br/>sync docs + backlog]
     DOC --> C([Commit — only when asked])
 ```
 
@@ -55,11 +57,14 @@ A typical run:
 6. **Harden** — security pass (`VibeSec-Skill` + an automated review).
 7. **Test** — unit + API/integration + functional (+ performance when relevant) are written and the unit
    tests run green.
-8. **Review & document** — final code review (`code-review-skill`) then a full docs sweep (`docs-skill`),
-   and commit only when you ask.
+8. **Review loop** (`review-loop`) — sends the change to independent reviewer **agents**
+   (`code-reviewer`, and `security-reviewer` when it's security-sensitive); they return APPROVED or
+   CHANGES-REQUIRED with ranked findings. On changes-required it **fixes the issues, updates the tests,
+   and re-submits** — looping until approved (or a cap, then it surfaces the remainder to you).
+9. **Document & commit** — a full docs sweep (`docs-skill`), then commit only when you ask.
 
 It leans on **graphify** (a code knowledge graph) to plan and reason about the real codebase, not from
-memory.
+memory, and on **subagents** (`code-reviewer` / `security-reviewer`) to check the work independently.
 
 ## Technology stack & languages (kept the same for every project)
 
@@ -125,7 +130,19 @@ to plain search only if it can't install.
 | `project-handoff` | `handoff.md` maintenance |
 | `docs-skill` | Final documentation-sweep (DAG reconciliation) |
 | `priorityFeatures` | Ranks the Ready-for-Dev section of `backlog.md` |
-| `code-review-skill` | Final code-review quality gate |
+| `review-loop` | **Check → fix → re-check loop** — drives the reviewer agents until APPROVED |
+| `code-review-skill` | Final code-review quality standards/checklist |
+
+## Agents (subagents)
+
+Installed to `.claude/agents/`. The `review-loop` skill sends each change to these independent,
+**read-only** reviewers; they return `APPROVED` / `CHANGES-REQUIRED` with severity-ranked findings, the
+loop fixes + re-tests, and re-submits until they approve.
+
+| Agent | Role |
+|-------|------|
+| `code-reviewer` | Correctness, architecture, Clean Code/SOLID/DRY, reuse, tests, perf |
+| `security-reviewer` | OWASP-style: authz/IDOR, injection, XSS/CSRF, SSRF, secrets, auth/session |
 
 ## Install
 

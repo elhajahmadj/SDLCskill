@@ -111,7 +111,7 @@ surfaces becomes a new `AS-###`, not scope creep into the current item.
 | Performance / load tests (opt-in) | `performance-testing` |
 | Documentation | `project-handoff` + `docs-skill` |
 | Backlog ranking | `priorityFeatures` (ranks the Ready-for-Dev section of `docs/backlog.md`) |
-| Final review | `code-review-skill` + the native `/code-review` (when available) |
+| Final review (loop) | `review-loop` (drives the `code-reviewer` / `security-reviewer` agents) + `code-review-skill` + the native `/code-review` (when available) |
 
 > **Performance testing is opt-in.** Invoke `performance-testing` when a change touches a perf-sensitive
 > hot path (auth, high-traffic reads, gateway) or the user asks for load/latency/throughput coverage.
@@ -302,16 +302,18 @@ change-log line). Update `dependencies.md` (new/deferred dependency; mark `Avail
 `docs/plans.md` (remove a fully-implemented plan to `## Completed`; trim a partial one). Regenerate HTML
 views for any rendered doc that changed.
 
-### Phase 13 — Final code review
-Invoke **code-review-skill** — the final quality gate (backend, frontend, mobile, tests, UI/UX, docs:
-Clean Code, SOLID, DRY, YAGNI, security, performance, maintainability, test coverage, architecture). Then
-run the native **`/code-review`** (when available) over the diff for an independent correctness +
-reuse/simplification/efficiency pass; reconcile findings. **Independent reviewer agent:** where
-`/code-review` isn't available, or as a second opinion, launch a reviewer subagent matched to the
-language (`csharp-reviewer`, `typescript-reviewer`, …) with the diff, intent, what you verified, what to
-focus on, and what it must not do. **Triage every finding** (reviewers can overstate severity) — fix the
-real ones (including cheap LOW gaps), dismiss the rest with a one-line reason, re-run affected tests,
-update test counts. Do not complete until both reviews pass.
+### Phase 13 — Final code review (the review loop)
+Run **`review-loop`** — the automated **check → fix → re-check** gate. It sends the change to independent
+reviewer subagents (**`code-reviewer`** always; **`security-reviewer`** when the change is
+security-sensitive), triages their severity-ranked findings against the real code, fixes the confirmed
+Critical/High ones (plus cheap Low gaps), **adds/strengthens the matching test (red → green) and re-runs
+the affected tests**, then **re-submits to the same reviewers** — repeating until every reviewer returns
+**APPROVED** or a max-iteration cap (default 3) is hit, at which point it surfaces the remainder to the
+user rather than churning. Dismiss false positives with a one-line reason; never weaken a test to pass.
+
+Alongside the loop, apply the **`code-review-skill`** standards (the review checklist) and run the native
+**`/code-review`** command (when available) over the diff, folding their findings into the same triage.
+Do not complete Phase 13 until the loop reaches APPROVED (or the user accepts the surfaced remainder).
 
 ### Phase 14 — Documentation sweep (docs-skill) — ALWAYS LAST
 After code review passes, invoke **docs-skill** as the final step — the deterministic safety net that
@@ -368,7 +370,8 @@ A task is complete only when:
   `## Completed`; a partial plan trimmed to the remainder)
 - ✓ `docs/backlog.md` updated (Suggestions: surfaced-but-deferred logged; delivered ones promoted/done)
 - ✓ HTML views + root `documentsIndex.html` regenerated for any rendered doc that changed
-- ✓ Final code review passed (Phase 13); **docs-skill run as the final step** (Phase 14)
+- ✓ **Review loop reached APPROVED** (Phase 13 — `review-loop` drove the `code-reviewer`/`security-reviewer`
+  agents to a clean verdict, or the user accepted the surfaced remainder); **docs-skill run last** (Phase 14)
 
 ## Important rules
 

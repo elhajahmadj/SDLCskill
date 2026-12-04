@@ -129,10 +129,24 @@ foreach ($skill in $selected) {
     }
 }
 
+# --- 4b. Install agents (if the bundle ships them, and no -Skills subset given) ---
+$agentsInstalled = 0
+$sourceAgents = Join-Path (Split-Path $sourceSkills -Parent) 'agents'
+if ((Test-Path $sourceAgents) -and -not $Skills) {
+    $agentDest = Join-Path (Split-Path $dest -Parent) 'agents'   # .claude/agents next to .claude/skills
+    if (-not (Test-Path $agentDest)) { New-Item -ItemType Directory -Path $agentDest -Force | Out-Null }
+    foreach ($agent in Get-ChildItem -Path $sourceAgents -File -Filter '*.md') {
+        Copy-Item -Path $agent.FullName -Destination (Join-Path $agentDest $agent.Name) -Force
+        $agentsInstalled++
+        if (-not $Force) { Write-Ok "agent    $($agent.BaseName)" }
+    }
+    if ($agentsInstalled -gt 0) { Write-Step "Installed $agentsInstalled agent(s) to $agentDest" }
+}
+
 # --- 5. Cleanup + summary -----------------------------------------------------
 if ($tempRoot -and (Test-Path $tempRoot)) { Remove-Item -Path $tempRoot -Recurse -Force -ErrorAction SilentlyContinue }
 
-Write-Step "Done - $installed skill(s) installed to $dest"
+Write-Step "Done - $installed skill(s)$(if ($agentsInstalled) { " + $agentsInstalled agent(s)" }) installed to $dest"
 Write-Host ""
 Write-Host "Next: open a project in Claude Code and invoke the conductor, e.g." -ForegroundColor White
 Write-Host "      'scaffold a new project'  (greenfield)" -ForegroundColor Gray
