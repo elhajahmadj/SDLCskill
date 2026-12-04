@@ -167,6 +167,29 @@ git clone https://github.com/elhajahmadj/SDLCskill.git; cd SDLCskill
 The installer is **idempotent** — re-run it any time to update. It copies from the local `skills/`
 folder when run from a clone, or downloads the bundle from GitHub when run standalone (the one-liner).
 
+### Bash (macOS / Linux)
+
+Install for **all projects** without cloning — one line:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/elhajahmadj/SDLCskill/main/install.sh | bash
+```
+
+Or clone and run [`install.sh`](install.sh) with options:
+
+```bash
+git clone https://github.com/elhajahmadj/SDLCskill.git && cd SDLCskill
+chmod +x install.sh
+
+./install.sh                                        # all -> ~/.claude/skills (user scope)
+./install.sh --scope project --project-path ~/src/my-app   # into one project's .claude/skills
+./install.sh --skills sdlc-skill,project-scaffold   # install a subset only
+```
+
+Idempotent; copies from the local `skills/` when run from a clone, or downloads the bundle (needs
+`curl` + `unzip`) when run standalone. Both installers also place the reviewer agents into
+`.claude/agents/`.
+
 ### Manual (any OS)
 
 Copy the `skills/` subfolders into a Claude Code skills location:
