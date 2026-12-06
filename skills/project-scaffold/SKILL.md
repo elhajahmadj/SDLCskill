@@ -142,6 +142,8 @@ Seed all of these at root / under `docs/` (the same registry the rest of the bun
 - `docs/tests.md` — test registry with **Unit / API-Integration / Functional / Performance** sections;
   `docs/missing-tests.md` — coverage gaps with reasons.
 - `docs/application-guide.md` (big-picture), `docs/design-system.md` (the design-tokens doc).
+- `collaborate.md` (repo root) is **not** seeded at init — the `collaborate` skill creates it on demand the
+  first time a parallel multi-session effort starts (for a new or existing project).
 - `docs/html/build.mjs` — HTML mirror generator. It writes `docs/html/*.html` mirrors **and a navigation
   hub `documentsIndex.html` at the repo root** that links every generated doc (like a docs index). Register
   each doc in `build.mjs` so it renders and `--check` passes.

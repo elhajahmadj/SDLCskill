@@ -30,9 +30,9 @@ original work in this repo:
 `sdlc-skill` · `project-scaffold` · `planning-skill` · `requirements` · `backend-dotnet-development` ·
 `frontend-development` · `mobile-dev` · `ui-ux-skill` · `mobile-ui-ux` · `backend-unit-tests` ·
 `frontend-unit-tests` · `api-testing` · `functional-testing` · `project-handoff` · `code-review-skill` ·
-`priorityFeatures` · `performance-testing` · `docs-skill` · `review-loop`
+`priorityFeatures` · `performance-testing` · `docs-skill` · `review-loop` · `collaborate`
 
-…and the subagents `code-reviewer` · `security-reviewer`.
+…and the subagents `code-reviewer` · `security-reviewer` · `work-splitter`.
 
 ## A note on provenance
 

@@ -86,6 +86,14 @@ Produce a plan with these sections (keep it concrete — real paths, real types,
     and any choice the rules don't settle (resolve from `memory.md`/standing rules if possible; only ask
     the user when it's costly to undo).
 12. **Risks & rollback** — what could regress, blast radius, and how to back out.
+13. **Parallelization (large plans only)** — if the work is big enough to split across **multiple
+    sessions**, add a breakdown into **independent units with disjoint file sets**: per unit a scope, the
+    exact files/dirs it may touch, its dependencies (ordering), and the tests it owns; plus a
+    **shared-file ownership map** for any file two units must both touch (row-owned registries → "edit
+    only your own rows"; generated files → "never hand-merge — regenerate"). Use the **`work-splitter`**
+    agent to produce and **verify-disjoint** this split. If the units can't be made disjoint, say so and
+    keep them sequential. This section is what lets the **`collaborate`** skill set up a parallel effort
+    as a lookup rather than a fresh analysis. Omit for small single-session plans.
 
 ### For a bug fix (lead with diagnosis)
 1. **Symptom & repro** — exact steps/inputs that trigger it; expected vs actual.

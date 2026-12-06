@@ -91,11 +91,21 @@ Tooling and test-only changes still ship tests and still go through review.
 review → docs → commit (and push, if asked) → next. Don't batch into one commit. Anything an item
 surfaces becomes a new `AS-###`, not scope creep into the current item.
 
+### Parallel multi-session work (optional)
+When a plan is large and **cleanly separable**, it can be run by **several sessions at once** — invoke the
+**`collaborate`** skill (COORDINATOR mode): it uses the `work-splitter` agent to split the plan into
+disjoint units, creates a git worktree + branch per session, creates/seeds **`collaborate.md`** at the
+repo root (creating it if absent — existing project included), and emits a kickoff prompt per session.
+Each spawned session then runs this same `sdlc-skill` cycle for its unit **in `collaborate` PARTICIPANT
+mode** (read `collaborate.md`, obey the push/commit gate, use the lock or a PR, keep its board row + the
+message log current). For a single-session change, ignore this.
+
 ## Skill map
 
 | Phase area | Skill to invoke |
 |------------|-----------------|
 | New-project scaffolding | `project-scaffold` (greenfield only) |
+| Parallel multi-session work | `collaborate` (+ the `work-splitter` agent) |
 | Requirements registry | `requirements` |
 | Implementation planning (FIRST) | `planning-skill` |
 | Backend | `backend-dotnet-development` |

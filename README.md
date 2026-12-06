@@ -132,17 +132,29 @@ to plain search only if it can't install.
 | `priorityFeatures` | Ranks the Ready-for-Dev section of `backlog.md` |
 | `review-loop` | **Check → fix → re-check loop** — drives the reviewer agents until APPROVED |
 | `code-review-skill` | Final code-review quality standards/checklist |
+| `collaborate` | **Multi-session parallel work** — split a plan into disjoint units, worktree + `collaborate.md` per effort, push lock / PR gate |
 
 ## Agents (subagents)
 
-Installed to `.claude/agents/`. The `review-loop` skill sends each change to these independent,
-**read-only** reviewers; they return `APPROVED` / `CHANGES-REQUIRED` with severity-ranked findings, the
-loop fixes + re-tests, and re-submits until they approve.
+Installed to `.claude/agents/`. `review-loop` sends each change to the **read-only** reviewers (they
+return `APPROVED` / `CHANGES-REQUIRED` with ranked findings; the loop fixes + re-tests + re-submits until
+they approve). `collaborate` uses `work-splitter` to split a plan into non-overlapping parallel units.
 
 | Agent | Role |
 |-------|------|
 | `code-reviewer` | Correctness, architecture, Clean Code/SOLID/DRY, reuse, tests, perf |
 | `security-reviewer` | OWASP-style: authz/IDOR, injection, XSS/CSRF, SSRF, secrets, auth/session |
+| `work-splitter` | Decomposes a plan into **disjoint, concurrently-buildable units** (verifies no file overlap) |
+
+## Parallel multi-session work
+
+For a large, cleanly-separable feature, the **`collaborate`** skill runs it across **several sessions at
+once** — each in its own git **worktree** on its own branch, coordinated through a **`collaborate.md`** at
+the repo root (a push lock / PR gate, a status board, a shared-file ownership map, and an append-only
+message log). The `work-splitter` agent splits the plan into units with **disjoint file sets**; the
+coordinator creates the worktrees + `collaborate.md` and emits a kickoff prompt per session; each session
+runs the normal lifecycle for its unit under the shared commit gate. Two integration models are supported
+(serialized pushes to `main` via a lock, or branch-per-session + PR), chosen per effort.
 
 ## Install
 
