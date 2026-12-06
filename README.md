@@ -156,7 +156,19 @@ coordinator creates the worktrees + `collaborate.md` and emits a kickoff prompt 
 runs the normal lifecycle for its unit under the shared commit gate. Two integration models are supported
 (serialized pushes to `main` via a lock, or branch-per-session + PR), chosen per effort.
 
-See a complete worked example — the `work-splitter` split, a filled `collaborate.md`, and the two
+```mermaid
+flowchart LR
+    P[plan in docs/plans.md] --> WS[work-splitter<br/>disjoint units]
+    WS --> CO[coordinator<br/>worktrees + collaborate.md<br/>+ kickoff prompts]
+    CO --> A[Session A<br/>full sdlc-skill lifecycle on unit 1]
+    CO --> B[Session B<br/>full sdlc-skill lifecycle on unit 2]
+    A --> INT[integrate<br/>push lock → main  /  branch → PR]
+    B --> INT
+    INT --> M([origin/main])
+```
+
+Each session runs the **same single-session lifecycle** shown above (in "How it works") on its own unit —
+collaboration is the wrapper, not a new phase. See a complete worked example — the `work-splitter` split, a filled `collaborate.md`, and the two
 per-session kickoff prompts — in [`examples/parallel-effort/`](examples/parallel-effort/).
 
 ## Install
