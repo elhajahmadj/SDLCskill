@@ -156,6 +156,9 @@ coordinator creates the worktrees + `collaborate.md` and emits a kickoff prompt 
 runs the normal lifecycle for its unit under the shared commit gate. Two integration models are supported
 (serialized pushes to `main` via a lock, or branch-per-session + PR), chosen per effort.
 
+See a complete worked example — the `work-splitter` split, a filled `collaborate.md`, and the two
+per-session kickoff prompts — in [`examples/parallel-effort/`](examples/parallel-effort/).
+
 ## Install
 
 ### PowerShell (recommended, Windows)
