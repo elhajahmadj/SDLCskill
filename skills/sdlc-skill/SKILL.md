@@ -92,20 +92,21 @@ review → docs → commit (and push, if asked) → next. Don't batch into one c
 surfaces becomes a new `AS-###`, not scope creep into the current item.
 
 ### Parallel multi-session work (optional)
-When a plan is large and **cleanly separable**, it can be run by **several sessions at once** — invoke the
-**`collaborate`** skill (COORDINATOR mode): it uses the `work-splitter` agent to split the plan into
-disjoint units, creates a git worktree + branch per session, creates/seeds **`collaborate.md`** at the
-repo root (creating it if absent — existing project included), and emits a kickoff prompt per session.
-Each spawned session then runs this same `sdlc-skill` cycle for its unit **in `collaborate` PARTICIPANT
-mode** (read `collaborate.md`, obey the push/commit gate, use the lock or a PR, keep its board row + the
-message log current). For a single-session change, ignore this.
+When a body of work is large and **cleanly separable**, it can be run by **several sessions at once** — invoke
+the **`collaborate`** skill. **Session A (lead)** either uses the `work-splitter` agent to split one plan into
+disjoint units or assigns a separate independent feature to B, then **automatically writes B's execute-ready
+prompt** into `multi-session-collab/SessionBprompt.md` (no copy-paste), structures `multi-session-collab/
+collaborate.md` (status board + push lock + directives), creates B's git worktree, and tells the user to open
+Session B. **Session B**, invoked with `collaborate as session b`, reads `SessionBprompt.md` directly as its task
+and runs this same `sdlc-skill` cycle on its lane. Both serialize pushes via the push lock (or branch + PR) and
+steer each other through Directives + Watch mode. For a single-session change, ignore this.
 
 ## Skill map
 
 | Phase area | Skill to invoke |
 |------------|-----------------|
 | New-project scaffolding | `project-scaffold` (greenfield only) |
-| Parallel multi-session work | `collaborate` (+ the `work-splitter` agent) |
+| Parallel multi-session work | `collaborate` (folder-coordinated; + the `work-splitter` agent) |
 | Requirements registry | `requirements` |
 | Implementation planning (FIRST) | `planning-skill` |
 | Backend | `backend-dotnet-development` |

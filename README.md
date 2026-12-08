@@ -132,7 +132,7 @@ to plain search only if it can't install.
 | `priorityFeatures` | Ranks the Ready-for-Dev section of `backlog.md` |
 | `review-loop` | **Check → fix → re-check loop** — drives the reviewer agents until APPROVED |
 | `code-review-skill` | Final code-review quality standards/checklist |
-| `collaborate` | **Multi-session parallel work** — split a plan into disjoint units, worktree + `collaborate.md` per effort, push lock / PR gate |
+| `collaborate` | **Automated multi-session parallel work** — Session A splits the work & auto-writes B's prompt into a `multi-session-collab/` folder, worktree per session, push lock / PR gate, directives + watch mode |
 
 ## Agents (subagents)
 
@@ -148,28 +148,38 @@ they approve). `collaborate` uses `work-splitter` to split a plan into non-overl
 
 ## Parallel multi-session work
 
-For a large, cleanly-separable feature, the **`collaborate`** skill runs it across **several sessions at
-once** — each in its own git **worktree** on its own branch, coordinated through a **`collaborate.md`** at
-the repo root (a push lock / PR gate, a status board, a shared-file ownership map, and an append-only
-message log). The `work-splitter` agent splits the plan into units with **disjoint file sets**; the
-coordinator creates the worktrees + `collaborate.md` and emits a kickoff prompt per session; each session
-runs the normal lifecycle for its unit under the shared commit gate. Two integration models are supported
-(serialized pushes to `main` via a lock, or branch-per-session + PR), chosen per effort.
+For a large, cleanly-separable body of work, the **`collaborate`** skill runs it across **two (or more) sessions
+at once** — each in its own git **worktree**, coordinated through a tracked **`multi-session-collab/`** folder at
+the repo root. It replaces the old single-`collaborate.md` + copy-paste workflow with an automated one:
+
+- **Session A (lead)** either uses the `work-splitter` agent to split one plan into **disjoint units**, or assigns
+  a separate independent feature to B. It then **automatically writes B's execute-ready prompt** into
+  `multi-session-collab/SessionBprompt.md` (no copy-paste), a brief of its own lane into `SessionATask.md`, the
+  live board + push lock into `collaborate.md`, and a SPLIT entry into the append-only `log.md`; it creates B's
+  worktree and tells the user to open Session B.
+- **Session B (worker)**, invoked with `collaborate as session b`, reads `SessionBprompt.md` directly as its task.
+- Both run the normal lifecycle on their lane under a shared commit gate, serialize pushes via a **push lock**
+  (or branch-per-session + **PR**), and steer each other mid-run via **Directives** + **Watch mode**.
+
+Only `multi-session-collab/README.md` is committed (it self-bootstraps the four local working files on any clone);
+the working files are git-ignored per-machine scratch, so there's no commit churn. `log.md` persists as history.
 
 ```mermaid
 flowchart LR
-    P[plan in docs/plans.md] --> WS[work-splitter<br/>disjoint units]
-    WS --> CO[coordinator<br/>worktrees + collaborate.md<br/>+ kickoff prompts]
-    CO --> A[Session A<br/>full sdlc-skill lifecycle on unit 1]
-    CO --> B[Session B<br/>full sdlc-skill lifecycle on unit 2]
+    P[work / plan in docs/plans.md] --> A0[Session A<br/>split via work-splitter<br/>OR assign a separate feature]
+    A0 --> CH[multi-session-collab/<br/>SessionBprompt.md + SessionATask.md<br/>collaborate.md + log.md]
+    A0 --> WT[git worktree for B]
+    CH --> A[Session A<br/>full sdlc-skill lifecycle on lane A]
+    CH --> B[Session B<br/>reads SessionBprompt.md<br/>full sdlc-skill lifecycle on lane B]
     A --> INT[integrate<br/>push lock → main  /  branch → PR]
     B --> INT
     INT --> M([origin/main])
 ```
 
-Each session runs the **same single-session lifecycle** shown above (in "How it works") on its own unit —
-collaboration is the wrapper, not a new phase. See a complete worked example — the `work-splitter` split, a filled `collaborate.md`, and the two
-per-session kickoff prompts — in [`examples/parallel-effort/`](examples/parallel-effort/).
+Each session runs the **same single-session lifecycle** shown above (in "How it works") on its own lane —
+collaboration is the wrapper, not a new phase. See a complete worked example — the `work-splitter` split, the
+auto-written `SessionBprompt.md`, and the filled `collaborate.md` board — in
+[`examples/parallel-effort/`](examples/parallel-effort/).
 
 ## Install
 
